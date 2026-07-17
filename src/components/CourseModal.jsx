@@ -26,7 +26,6 @@ const CourseModal = ({ show, onClose, onSave, course, categories }) => {
   const [avatarPreview, setAvatarPreview] = useState(null);
 
   const imgRef = useRef(null);
-  const avatarRef = useRef(null);
   const [crop, setCrop] = useState();
   const [completedCrop, setCompletedCrop] = useState(null);
   const [imageToCrop, setImageToCrop] = useState(null);
