@@ -164,6 +164,7 @@ const Home = () => {
   const [editingCategory, setEditingCategory] = useState(null);
   const courseToDelete = useRef(null);
   const categoryToDelete = useRef(null);
+  const [deleteType, setDeleteType] = useState(null); // 'course' or 'category'
 
   useEffect(() => {
     document.title = 'Beranda videobelajar';
@@ -288,7 +289,7 @@ const Home = () => {
                       Edit
                     </button>
                     <button 
-                      onClick={() => { categoryToDelete.current = category.id; setShowConfirmModal(true); }}
+                      onClick={() => { categoryToDelete.current = category.id; setDeleteType('category'); setShowConfirmModal(true); }}
                       className="text-red-500 text-xs"
                     >
                       Hapus
@@ -317,7 +318,7 @@ const Home = () => {
                 avatar={course.avatar}
                 category={course.category}
                 onEdit={() => { setEditingCourse(course); setShowCourseModal(true); }}
-                onDelete={() => { courseToDelete.current = course.id; setShowConfirmModal(true); }}
+                onDelete={() => { courseToDelete.current = course.id; setDeleteType('course'); setShowConfirmModal(true); }}
               />
             ))}
           </div>
@@ -349,17 +350,24 @@ const Home = () => {
 
       <ConfirmationModal
         show={showConfirmModal}
-        onClose={() => setShowConfirmModal(false)}
+        onClose={() => {
+          setShowConfirmModal(false);
+          setDeleteType(null); // Reset deleteType
+          courseToDelete.current = null; // Reset courseToDelete
+          categoryToDelete.current = null; // Reset categoryToDelete
+        }}
         onConfirm={() => {
-          if (courseToDelete.current) {
+          if (deleteType === 'course' && courseToDelete.current) {
             handleDeleteCourse(courseToDelete.current);
             courseToDelete.current = null;
-          } else if (categoryToDelete.current) {
+          } else if (deleteType === 'category' && categoryToDelete.current) {
             handleDeleteCategory(categoryToDelete.current);
             categoryToDelete.current = null;
           }
+          setDeleteType(null); // Reset deleteType after confirmation
+          setShowConfirmModal(false); // Close modal after action
         }}
-        message={courseToDelete.current ? "Apakah Anda yakin ingin menghapus course ini?" : "Apakah Anda yakin ingin menghapus kategori ini? Course yang terkait akan dipindahkan ke \"Semua Kelas\"."}
+        message={deleteType === 'course' ? "Apakah Anda yakin ingin menghapus course ini?" : "Apakah Anda yakin ingin menghapus kategori ini? Course yang terkait akan dipindahkan ke \"Semua Kelas\"."}
       />
     </main>
   );
